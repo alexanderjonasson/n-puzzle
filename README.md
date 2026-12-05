@@ -6,11 +6,14 @@ By [Alexander Jonasson](https://github.com/alexanderjonasson).
 
 **Live:** [n-puzzle-seven.vercel.app](https://n-puzzle-seven.vercel.app)
 
+![A shuffled 4×4 board in a walnut tray, with size and difficulty controls beside it](docs/screenshot.png)
+
 ## Features
 
 - Three board sizes and three difficulty levels
-- Move and time counters, with a message when the puzzle is solved
-- Tiles slide smoothly between squares
+- Play with the mouse or the arrow keys
+- Move and time counters, and your best result for each size and difficulty, kept in `localStorage`
+- Tiles slide between squares and press down like keys
 - Every shuffle is solvable
 - Responsive layout, focus styles and `prefers-reduced-motion` support
 - Unit tests for the game logic
@@ -40,16 +43,15 @@ Other commands: `npm run build`, `npm run preview`, `npm run lint` and `npm test
 
 ```
 src/
-  utils/puzzle.js       Game logic: shuffling, neighbours, distance, solved check
+  utils/puzzle.js       Game logic: shuffling, neighbours, distance, arrow keys, best result
   utils/puzzle.test.js  Tests for the game logic
   utils/format.js       Time formatting
-  hooks/useGame.js      Game state, timer and moves
-  components/           Board, ControlPanel, Stats, WinMessage
+  hooks/useGame.js      Game state, timer, keyboard and saved records
+  components/           Board, ControlPanel, Stats
   App.jsx               Puts the game together
 ```
 
 ## Possible improvements
 
-- Save the best time and fewest moves per size (`localStorage`)
-- Arrow key controls
-- A solver that shows the next move
+- A solver that shows the next move (IDA* with the Manhattan distance already in `puzzle.js`)
+- Swipe controls on touch screens

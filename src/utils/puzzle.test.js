@@ -6,6 +6,8 @@ import {
   createSolvedTiles,
   getAdjacentIndices,
   getManhattanDistance,
+  getTileIndexForArrow,
+  isBetterResult,
   isPuzzleSolved,
 } from "./puzzle.js";
 
@@ -106,4 +108,40 @@ describe("createShuffledPuzzle", () => {
       assert.ok(medium < hard, `medium ${medium} < hard ${hard}`);
     });
   }
+});
+
+describe("getTileIndexForArrow", () => {
+  // 3x3 with the empty square in the middle (index 4)
+  test("picks the tile on the opposite side of the arrow", () => {
+    assert.equal(getTileIndexForArrow(4, 3, "ArrowUp"), 7);
+    assert.equal(getTileIndexForArrow(4, 3, "ArrowDown"), 1);
+    assert.equal(getTileIndexForArrow(4, 3, "ArrowLeft"), 5);
+    assert.equal(getTileIndexForArrow(4, 3, "ArrowRight"), 3);
+  });
+
+  test("does not wrap around the edges", () => {
+    assert.equal(getTileIndexForArrow(8, 3, "ArrowUp"), -1);
+    assert.equal(getTileIndexForArrow(8, 3, "ArrowLeft"), -1);
+    assert.equal(getTileIndexForArrow(0, 3, "ArrowDown"), -1);
+    assert.equal(getTileIndexForArrow(3, 3, "ArrowRight"), -1);
+  });
+
+  test("ignores other keys", () => {
+    assert.equal(getTileIndexForArrow(4, 3, "Enter"), -1);
+  });
+});
+
+describe("isBetterResult", () => {
+  test("any result beats no result", () => {
+    assert.ok(isBetterResult({ moves: 40, seconds: 90 }, null));
+  });
+
+  test("fewer moves wins even if slower", () => {
+    assert.ok(isBetterResult({ moves: 20, seconds: 90 }, { moves: 21, seconds: 30 }));
+  });
+
+  test("time breaks a tie in moves", () => {
+    assert.ok(isBetterResult({ moves: 20, seconds: 29 }, { moves: 20, seconds: 30 }));
+    assert.ok(!isBetterResult({ moves: 20, seconds: 30 }, { moves: 20, seconds: 30 }));
+  });
 });

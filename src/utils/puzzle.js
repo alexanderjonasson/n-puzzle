@@ -34,6 +34,33 @@ export function getAdjacentIndices(emptyIndex, size) {
   return neighbors;
 }
 
+// The arrow points the way the tile slides, so ArrowUp moves the tile
+// below the empty square. Returns -1 when there is no tile on that side.
+export function getTileIndexForArrow(emptyIndex, size, key) {
+  const row = Math.floor(emptyIndex / size);
+  const col = emptyIndex % size;
+
+  switch (key) {
+    case "ArrowUp":
+      return row < size - 1 ? emptyIndex + size : -1;
+    case "ArrowDown":
+      return row > 0 ? emptyIndex - size : -1;
+    case "ArrowLeft":
+      return col < size - 1 ? emptyIndex + 1 : -1;
+    case "ArrowRight":
+      return col > 0 ? emptyIndex - 1 : -1;
+    default:
+      return -1;
+  }
+}
+
+// Fewer moves wins, and the time breaks a tie
+export function isBetterResult(result, best) {
+  if (!best) return true;
+  if (result.moves !== best.moves) return result.moves < best.moves;
+  return result.seconds < best.seconds;
+}
+
 // Sum of how many steps each tile is from its correct position
 export function getManhattanDistance(tiles, size) {
   return tiles.reduce((total, tile, index) => {

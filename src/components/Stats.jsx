@@ -1,32 +1,26 @@
 import { formatTime } from "../utils/format";
 
-function getStatusText(gameStarted, isSolved) {
-  if (!gameStarted) {
-    return "Ready";
-  }
+function getStatusText({ moves, elapsedSeconds, gameStarted, hasWon, isNewBest }) {
+  if (!gameStarted) return "Press Shuffle to start.";
+  if (!hasWon) return "";
 
-  return isSolved ? "Solved!" : "In progress";
+  const solved = `Solved in ${moves} moves and ${formatTime(elapsedSeconds)}.`;
+  return isNewBest ? `${solved} That's your best yet.` : solved;
 }
 
-function Stats({ moves, elapsedSeconds, gameStarted, isSolved, hasWon }) {
+function Stats(props) {
+  const { moves, elapsedSeconds, hasWon } = props;
+
   return (
-    <div className="game-stats">
-      <div className="stat-card">
-        <span className="stat-label">MOVES</span>
-        <strong>{moves}</strong>
-      </div>
+    <div className="readout">
+      <p className="counters">
+        <span>{moves === 1 ? "1 move" : `${moves} moves`}</span>
+        <span>{formatTime(elapsedSeconds)}</span>
+      </p>
 
-      <div className="stat-card">
-        <span className="stat-label">TIME</span>
-        <strong>{formatTime(elapsedSeconds)}</strong>
-      </div>
-
-      <div className="stat-card">
-        <span className="stat-label">STATUS</span>
-        <strong className={`status-text ${hasWon ? "status-won" : ""}`}>
-          {getStatusText(gameStarted, isSolved)}
-        </strong>
-      </div>
+      <p className={`status ${hasWon ? "status-won" : ""}`} role="status">
+        {getStatusText(props)}
+      </p>
     </div>
   );
 }

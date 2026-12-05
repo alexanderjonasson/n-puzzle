@@ -3,10 +3,21 @@ import {
   createShuffledPuzzle,
   createSolvedTiles,
   getAdjacentIndices,
+  getTileIndexForArrow,
+  isBetterResult,
   isPuzzleSolved,
 } from "../utils/puzzle";
 
 const DEFAULT_SIZE = 3;
+const BEST_RESULTS_KEY = "n-puzzle:best";
+
+function readBestResults() {
+  try {
+    return JSON.parse(localStorage.getItem(BEST_RESULTS_KEY)) ?? {};
+  } catch {
+    return {};
+  }
+}
 
 export function useGame() {
   const [size, setSize] = useState(DEFAULT_SIZE);
@@ -16,9 +27,15 @@ export function useGame() {
   const [gameStarted, setGameStarted] = useState(false);
   const [startTime, setStartTime] = useState(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  // The difficulty can change mid-game, so the record goes to the one the
+  // board was shuffled with
+  const [playedDifficulty, setPlayedDifficulty] = useState(difficulty);
+  const [bestResults, setBestResults] = useState(readBestResults);
+  const [isNewBest, setIsNewBest] = useState(false);
 
   const isSolved = isPuzzleSolved(tiles);
   const hasWon = gameStarted && isSolved;
+  const bestResult = bestResults[`${size}-${difficulty}`] ?? null;
 
   const movableIndices =
     gameStarted && !isSolved ? getAdjacentIndices(tiles.indexOf(null), size) : [];
@@ -35,6 +52,23 @@ export function useGame() {
     return () => clearInterval(interval);
   }, [gameStarted, isSolved, startTime]);
 
+  // Re-subscribes every render so the handler always sees the current board
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+      const index = getTileIndexForArrow(tiles.indexOf(null), size, event.key);
+
+      if (movableIndices.includes(index)) {
+        event.preventDefault();
+        moveTile(index);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  });
+
   function resetGame(nextSize, nextTiles, started) {
     setSize(nextSize);
     setTiles(nextTiles);
@@ -42,6 +76,8 @@ export function useGame() {
     setElapsedSeconds(0);
     setStartTime(started ? Date.now() : null);
     setGameStarted(started);
+    setPlayedDifficulty(difficulty);
+    setIsNewBest(false);
   }
 
   function startGame() {
@@ -50,6 +86,22 @@ export function useGame() {
 
   function changeSize(nextSize) {
     resetGame(nextSize, createSolvedTiles(nextSize), false);
+  }
+
+  function saveResult(result) {
+    const key = `${size}-${playedDifficulty}`;
+
+    if (!isBetterResult(result, bestResults[key])) return;
+
+    const nextResults = { ...bestResults, [key]: result };
+    setBestResults(nextResults);
+    setIsNewBest(true);
+
+    try {
+      localStorage.setItem(BEST_RESULTS_KEY, JSON.stringify(nextResults));
+    } catch {
+      // Private mode or full storage: the record lasts until the page reloads
+    }
   }
 
   function moveTile(index) {
@@ -65,7 +117,9 @@ export function useGame() {
 
     // Saves the final time right at the winning move
     if (isPuzzleSolved(newTiles)) {
-      setElapsedSeconds(Math.floor((Date.now() - startTime) / 1000));
+      const seconds = Math.floor((Date.now() - startTime) / 1000);
+      setElapsedSeconds(seconds);
+      saveResult({ moves: moves + 1, seconds });
     }
 
     setTiles(newTiles);
@@ -82,6 +136,8 @@ export function useGame() {
     isSolved,
     hasWon,
     movableIndices,
+    bestResult,
+    isNewBest,
     setDifficulty,
     changeSize,
     startGame,
