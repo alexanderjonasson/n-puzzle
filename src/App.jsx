@@ -1,7 +1,7 @@
 import "./App.css";
 import Board from "./components/Board";
 import ControlPanel from "./components/ControlPanel";
-import WinMessage from "./components/WinMessage";
+import Stats from "./components/Stats";
 import { useGame } from "./hooks/useGame";
 
 function App() {
@@ -12,9 +12,10 @@ function App() {
     moves,
     elapsedSeconds,
     gameStarted,
-    isSolved,
     hasWon,
     movableIndices,
+    bestResult,
+    isNewBest,
     setDifficulty,
     changeSize,
     startGame,
@@ -23,51 +24,43 @@ function App() {
 
   return (
     <main className="app">
-      <section className="game-container">
-        <header className="game-header">
-          <div>
-            <span className="eyebrow">THE SLIDING PUZZLE</span>
+      <header className="intro">
+        <h1>N-Puzzle</h1>
+        <p>
+          Slide the tiles back into order. Click a tile next to the gap, or use
+          the arrow keys.
+        </p>
+      </header>
 
-            <h1>N-Puzzle</h1>
-
-            <p className="game-description">
-              Put the tiles in the right order.
-            </p>
-          </div>
-
-          <div className="header-icon" aria-hidden="true">
-            🧩
-          </div>
-        </header>
-
-        <div className="game-layout">
-          <section className="board-section">
-            <Board
-              tiles={tiles}
-              size={size}
-              movableIndices={movableIndices}
-              isWon={hasWon}
-              onTileClick={moveTile}
-            />
-
-            <div role="status">
-              {hasWon && (
-                <WinMessage moves={moves} elapsedSeconds={elapsedSeconds} />
-              )}
-            </div>
-          </section>
-
-          <ControlPanel
+      <div className="game">
+        <section className="board-area" aria-label="Puzzle">
+          <Board
+            tiles={tiles}
             size={size}
-            difficulty={difficulty}
-            gameStarted={gameStarted}
-            stats={{ moves, elapsedSeconds, isSolved, hasWon }}
-            onSizeChange={changeSize}
-            onDifficultyChange={setDifficulty}
-            onStart={startGame}
+            movableIndices={movableIndices}
+            isWon={hasWon}
+            onTileClick={moveTile}
           />
-        </div>
-      </section>
+
+          <Stats
+            moves={moves}
+            elapsedSeconds={elapsedSeconds}
+            gameStarted={gameStarted}
+            hasWon={hasWon}
+            isNewBest={isNewBest}
+          />
+        </section>
+
+        <ControlPanel
+          size={size}
+          difficulty={difficulty}
+          gameStarted={gameStarted}
+          bestResult={bestResult}
+          onSizeChange={changeSize}
+          onDifficultyChange={setDifficulty}
+          onStart={startGame}
+        />
+      </div>
     </main>
   );
 }

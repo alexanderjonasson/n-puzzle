@@ -1,61 +1,64 @@
+import { formatTime } from "../utils/format";
 import { SIZES } from "../utils/puzzle";
-import Stats from "./Stats";
+
+const DIFFICULTIES = ["easy", "medium", "hard"];
+
+function OptionGroup({ label, options, value, format, onChange }) {
+  return (
+    <fieldset className="option-group">
+      <legend>{label}</legend>
+
+      <div className="options">
+        {options.map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={option === value}
+            onClick={() => onChange(option)}>
+            {format(option)}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
 function ControlPanel({
   size,
   difficulty,
-  stats,
   gameStarted,
+  bestResult,
   onSizeChange,
   onDifficultyChange,
   onStart,
 }) {
   return (
-    <aside className="control-panel">
-      <div className="settings">
-        <div className="select-field">
-          <label htmlFor="size">Size</label>
+    <aside className="control-panel" aria-label="Game settings">
+      <OptionGroup
+        label="Size"
+        options={SIZES}
+        value={size}
+        format={(option) => `${option} × ${option}`}
+        onChange={onSizeChange}
+      />
 
-          <select
-            id="size"
-            value={size}
-            onChange={(event) => onSizeChange(Number(event.target.value))}>
-            {SIZES.map((option) => (
-              <option key={option} value={option}>
-                {option} × {option}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="select-field">
-          <label htmlFor="difficulty">Difficulty</label>
-
-          <select
-            id="difficulty"
-            value={difficulty}
-            onChange={(event) => onDifficultyChange(event.target.value)}>
-            <option value="easy">🟢 Easy</option>
-            <option value="medium">🟡 Medium</option>
-            <option value="hard">🔴 Hard</option>
-          </select>
-        </div>
-      </div>
-
-      <Stats {...stats} gameStarted={gameStarted} />
+      <OptionGroup
+        label="Difficulty"
+        options={DIFFICULTIES}
+        value={difficulty}
+        format={(option) => option[0].toUpperCase() + option.slice(1)}
+        onChange={onDifficultyChange}
+      />
 
       <button type="button" className="shuffle-button" onClick={onStart}>
-        🔀 {gameStarted ? "Shuffle again" : "Start game"}
+        {gameStarted ? "Shuffle again" : "Shuffle"}
       </button>
 
-      <div className="game-tip">
-        <span className="tip-label">HOW TO PLAY</span>
-
-        <p>
-          Click a tile next to the empty square. Arrange the numbers from 1 to{" "}
-          {size * size - 1} to win.
-        </p>
-      </div>
+      <p className="best">
+        {bestResult
+          ? `Your best on ${size} × ${size} ${difficulty}: ${bestResult.moves} moves in ${formatTime(bestResult.seconds)}.`
+          : `No solved ${size} × ${size} ${difficulty} puzzle yet.`}
+      </p>
     </aside>
   );
 }
